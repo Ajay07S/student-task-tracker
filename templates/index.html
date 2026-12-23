@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8fc">
+    <title>Student Task Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page">
+        <header class="page-header">
+            <p class="eyebrow">YOUR SPACE TO STAY ON TRACK</p>
+            <h1>Student Task Tracker</h1>
+            <p class="welcome">Welcome back! Add a task and take the next step toward your goals.</p>
+        </header>
+
+        <section class="summary" aria-label="Task summary">
+            <div class="summary-card">
+                <span class="summary-label">Total tasks</span>
+                <strong class="summary-value">{{ total_tasks }}</strong>
+            </div>
+            <div class="summary-card summary-card-completed">
+                <span class="summary-label">Completed</span>
+                <strong class="summary-value">{{ completed_tasks }}</strong>
+            </div>
+        </section>
+
+        <section class="tasks-panel" aria-labelledby="tasks-heading">
+            <form class="add-form" method="post">
+                <label class="visually-hidden" for="task">New task</label>
+                <input
+                    id="task"
+                    name="task"
+                    type="text"
+                    placeholder="What do you need to do?"
+                    maxlength="200"
+                    required
+                >
+                <button class="button button-primary" type="submit" name="action" value="add">Add Task</button>
+            </form>
+
+            <div class="tasks-heading-row">
+                <h2 id="tasks-heading">My Tasks</h2>
+                {% if tasks %}
+                    <span class="task-count">{{ total_tasks }} {{ "task" if total_tasks == 1 else "tasks" }}</span>
+                {% endif %}
+            </div>
+
+            {% if tasks %}
+                <ul class="task-list">
+                    {% for task in tasks %}
+                        <li class="task-card{% if task.completed %} is-completed{% endif %}">
+                            <div class="task-details">
+                                <span class="task-name">{{ task.name }}</span>
+                                <span class="status-badge{% if task.completed %} status-completed{% else %} status-pending{% endif %}">
+                                    {{ "Completed" if task.completed else "Pending" }}
+                                </span>
+                            </div>
+                            <div class="task-actions">
+                                <form method="post">
+                                    <input type="hidden" name="index" value="{{ loop.index0 }}">
+                                    <button
+                                        class="button button-complete"
+                                        type="submit"
+                                        name="action"
+                                        value="complete"
+                                        {% if task.completed %}disabled{% endif %}
+                                    >Complete</button>
+                                </form>
+                                <form method="post">
+                                    <input type="hidden" name="index" value="{{ loop.index0 }}">
+                                    <button class="button button-delete" type="submit" name="action" value="delete">Delete</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state">No tasks yet. Add your first task above to get started.</p>
+            {% endif %}
+        </section>
+        <footer class="page-footer">One task at a time. You’ve got this.</footer>
+    </main>
+</body>
+</html>
